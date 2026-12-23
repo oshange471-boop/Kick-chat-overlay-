@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulated Live Chat Overlay</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 100%; height: 100%; overflow: hidden;
+    background: transparent; font-family: Arial, Helvetica, sans-serif;
+  }
+  #chat {
+    position: absolute; left: 3.5%; top: 8%; width: min(58vw, 560px);
+    display: flex; flex-direction: column; gap: 10px;
+    pointer-events: none;
+  }
+  .notice {
+    align-self: flex-start; color: rgba(255,255,255,.78);
+    background: rgba(0,0,0,.48); border: 1px solid rgba(255,255,255,.16);
+    border-radius: 5px; padding: 4px 8px; font-size: 10px;
+    letter-spacing: .08em; text-transform: uppercase;
+  }
+  .message {
+    width: fit-content; max-width: 100%; padding: 3px 8px;
+    border-radius: 4px; background: rgba(0,0,0,.48);
+    color: #f4f4f4; font-size: clamp(13px, 2.35vw, 22px);
+    line-height: 1.28; text-shadow: 0 1px 2px #000;
+    overflow-wrap: anywhere; animation: appear .25s ease-out;
+  }
+  .name { font-weight: 800; margin-right: 7px; }
+  .tag { color: #53d337; font-weight: 900; margin-right: 5px; }
+  @keyframes appear {
+    from { opacity: 0; transform: translateY(7px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  #controls {
+    position: fixed; right: 10px; bottom: 10px; display: flex; gap: 6px;
+    pointer-events: auto; opacity: .82;
+  }
+  button {
+    border: 1px solid #555; background: #151515; color: white;
+    border-radius: 6px; padding: 7px 10px; font-size: 12px;
+  }
+  @media (max-width: 480px) {
+    #chat { width: 72vw; gap: 7px; }
+    .notice { font-size: 9px; }
+  }
+</style>
+</head>
+<body>
+<div id="chat" aria-live="polite">
+  <div class="notice">Simulated chat · entertainment only</div>
+</div>
+<div id="controls">
+  <button id="pause">Pause</button>
+  <button id="clear">Clear</button>
+</div>
+<script>
+(() => {
+  const chat = document.getElementById('chat');
+  const pauseBtn = document.getElementById('pause');
+  const clearBtn = document.getElementById('clear');
+  const people = [
+    ['LeboZA', '#8be36b'], ['Thando_17', '#f2c14e'], ['Nova_x', '#8ec5ff'],
+    ['Mvelo', '#e8a0ff'], ['KasiKid', '#ff9b72'], ['Zeezee', '#78e0d1'],
+    ['SbuThePlug', '#d7a8ff'], ['Amahle', '#ffb6c1'], ['Grootman', '#c8d1dc'],
+    ['Nala_Online', '#a5e6a1']
+  ];
+  const lines = [
+    'Yoh 😂😂', 'Where you streaming from?', 'Awu kodwa 😭',
+    'The vibes are immaculate 🔥', 'Chat, are we behaving today? 😂',
+    'Nah you are jokes 😭', 'What game are we playing later?',
+    'This stream is actually chilled', 'Howsit from Durban 👋',
+    'Not you catching strays in your own stream 😭',
+    'Please tell me I am not the only one laughing 💀',
+    'The energy is giving 😂', 'What music are you listening to?',
+    'W streamer energy 🔥', 'Hawu, explain that again 😂',
+    'You are too funny, sisi 😭', 'Who else is watching from KZN?',
+    'Chat is quiet today or what? 👀', 'That was smooth ngl',
+    'Yoh, I just joined. What did I miss?',
+    'We need a storytime sometime 😂', 'No ways 😭😭',
+    'Respectfully, that take is wild 💀', 'Are we doing another stream tomorrow?',
+    'I rate the setup 👌', 'This is lekker, keep going!'
+  ];
+  const colours = ['#8be36b','#f2c14e','#8ec5ff','#e8a0ff','#ff9b72','#78e0d1'];
+  let timer = null, paused = false;
+  function addMessage() {
+    const [name, colour] = people[Math.floor(Math.random()*people.length)];
+    const msg = document.createElement('div');
+    msg.className = 'message';
+    const tag = document.createElement('span');
+    tag.className = 'tag'; tag.textContent = '●';
+    const user = document.createElement('span');
+    user.className = 'name'; user.style.color = colour; user.textContent = name;
+    const text = document.createElement('span');
+    text.textContent = lines[Math.floor(Math.random()*lines.length)];
+    msg.append(tag, user, text);
+    chat.appendChild(msg);
+    while (chat.children.length > 7) chat.removeChild(chat.children[1]);
+  }
+  function start() {
+    if (timer) clearInterval(timer);
+    timer = setInterval(() => { if (!paused) addMessage(); }, 2600 + Math.random()*1800);
+  }
+  pauseBtn.addEventListener('click', () => {
+    paused = !paused; pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+  });
+  clearBtn.addEventListener('click', () => {
+    [...chat.querySelectorAll('.message')].forEach(x => x.remove());
+  });
+  addMessage(); addMessage(); addMessage(); start();
+})();
+</script>
+</body>
+</html>
